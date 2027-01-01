@@ -126,3 +126,35 @@
     text-align: right;
   }
 }
+
+/* PL/EN switch, see _includes/lang-switch.html */
+.lang-switch {
+  float: right;
+  display: flex;
+  margin: 0.4rem 0 0.5rem 1rem;
+  overflow: hidden;
+  border: 1px solid var(--accent);
+  border-radius: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+
+  a,
+  span {
+    padding: 0.2rem 0.6rem;
+  }
+
+  a:hover {
+    background: var(--accent-soft);
+    text-decoration: none;
+  }
+
+  span {
+    background: var(--accent);
+    color: var(--main-bg);
+  }
+}
+
+/* Polish versions are reached from the English post, not one after another. */
+html[lang='pl'] .post-navigation {
+  display: none !important;
+}

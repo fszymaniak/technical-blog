@@ -180,6 +180,9 @@ kramdown:
       start_line: 1
 
 collections:
+  # Polish versions of posts, see README.md.
+  pl:
+    output: true
   tabs:
     output: true
     sort_by: order
@@ -201,6 +204,15 @@ defaults:
       type: posts
     values:
       permalink: /2023/02/26/Hello-Blog.html
+  - scope:
+      path: ""
+      type: pl
+    values:
+      layout: post
+      lang: pl
+      comments: true
+      toc: true
+      permalink: /pl/:title/
   - scope:
       path: _drafts
     values:

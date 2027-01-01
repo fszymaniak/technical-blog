@@ -1,0 +1,22 @@
+{%- comment -%}
+  Finds the other language version of the current post. A Polish version is a
+  file in `_pl` with the same name as the English post in `_posts`.
+
+  Sets `en_post` and `pl_post`. Both are empty when there is no translation.
+{%- endcomment -%}
+
+{%- assign en_post = nil -%}
+{%- assign pl_post = nil -%}
+
+{%- if page.layout == 'post' -%}
+  {%- assign file_name = page.path | split: '/' | last -%}
+  {%- assign en_path = '_posts/' | append: file_name -%}
+  {%- assign pl_path = '_pl/' | append: file_name -%}
+  {%- assign en_post = site.posts | where: 'path', en_path | first -%}
+  {%- assign pl_post = site.pl | where: 'path', pl_path | first -%}
+
+  {%- unless en_post and pl_post -%}
+    {%- assign en_post = nil -%}
+    {%- assign pl_post = nil -%}
+  {%- endunless -%}
+{%- endif -%}

@@ -1,0 +1,15 @@
+{%- comment -%} PL/EN switch, shown only on posts that have both versions. {%- endcomment -%}
+
+{%- include translation.html -%}
+
+{%- if en_post -%}
+  <nav class="lang-switch" aria-label="Language / Język">
+    {%- if page.collection == 'pl' -%}
+      <a href="{{ en_post.url | relative_url }}" hreflang="en" lang="en" title="English">EN</a>
+      <span aria-current="true" title="Polski">PL</span>
+    {%- else -%}
+      <span aria-current="true" title="English">EN</span>
+      <a href="{{ pl_post.url | relative_url }}" hreflang="pl" lang="pl" title="Polski">PL</a>
+    {%- endif -%}
+  </nav>
+{%- endif -%}
