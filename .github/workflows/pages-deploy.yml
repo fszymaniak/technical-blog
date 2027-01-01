@@ -39,7 +39,12 @@ jobs:
           bundler-cache: true
 
       - name: Build site
-        run: bundle exec jekyll b
+        # The blog lives under /blog. The files copied to the top level are the
+        # ones that browsers and search engines look for only there.
+        run: |
+          bundle exec jekyll b -d _site/blog
+          cp root/index.html _site/
+          mv _site/blog/robots.txt _site/blog/404.html _site/
         env:
           JEKYLL_ENV: "production"
 

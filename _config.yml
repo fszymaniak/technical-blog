@@ -23,7 +23,7 @@ description: >- # used by seo meta and the atom feed
 
 # Fill in the protocol & hostname for your site.
 # E.g. 'https://username.github.io', note that it does not end with a '/'.
-url: "https://blog.softmaniak.tech"
+url: "https://softmaniak.com"
 
 github:
   username: fszymaniak
@@ -163,7 +163,7 @@ pwa:
 paginate: 10
 
 # The base URL of your site
-baseurl: ""
+baseurl: "/blog"
 
 # ------------ The following options are not recommended to be modified ------------------
 
@@ -195,7 +195,7 @@ defaults:
       # DO NOT modify the following parameter unless you are confident enough
       # to update the code of all other post links in this project.
       permalink: /posts/:title/
-  # Published before the move to Chirpy. Keeps its original address.
+  # Published before the move to Chirpy. Keeps its original path.
   - scope:
       path: _posts/2023-02-26-Hello-Blog.md
       type: posts
@@ -229,6 +229,7 @@ exclude:
   - "*.gemspec"
   - docs
   - tools
+  - root
   - README.md
   - LICENSE
   - Gemfile

@@ -16,8 +16,10 @@ bundle install
 bundle exec jekyll serve
 ```
 
+The blog opens at http://127.0.0.1:4000/blog/. `root/index.html` is the page served at `softmaniak.com/`, and it redirects to the blog.
+
 # Writing a post
-Add `_posts/YYYY-MM-DD-title.md`. It will be published under `/posts/title/`.
+Add `_posts/YYYY-MM-DD-title.md`. It will be published under `softmaniak.com/blog/posts/title/`.
 
 ```yaml
 ---
