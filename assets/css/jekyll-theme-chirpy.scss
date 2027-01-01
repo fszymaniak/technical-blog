@@ -22,6 +22,9 @@
   --toc-highlight: var(--accent);
   --btn-share-hover-color: var(--accent);
   --checkbox-checked-color: var(--accent);
+
+  /* Darker than in the theme, for readable contrast. */
+  --highlight-lineno-color: #6b7280;
 }
 
 @mixin accent-dark {
@@ -31,6 +34,10 @@
   --link-underline-color: rgb(94 234 212 / 35%);
   --toc-highlight: var(--accent);
   --btn-share-hover-color: var(--accent);
+
+  /* Lighter than in the theme, for readable contrast. */
+  --sidebar-muted-color: #a3a3a3;
+  --highlight-lineno-color: #808080;
 }
 
 :root[data-bs-theme],
@@ -77,7 +84,7 @@
 
   .series-nav-count {
     margin-left: 0.5rem;
-    color: var(--text-muted-color);
+    color: var(--label-color);
     font-size: 0.9rem;
   }
 
