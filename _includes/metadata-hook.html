@@ -1,0 +1,9 @@
+{%- comment -%} Replaces the theme's empty placeholder. Links language versions for search engines. {%- endcomment -%}
+
+{%- include translation.html -%}
+
+{%- if en_post -%}
+  <link rel="alternate" hreflang="en" href="{{ en_post.url | absolute_url }}">
+  <link rel="alternate" hreflang="pl" href="{{ pl_post.url | absolute_url }}">
+  <link rel="alternate" hreflang="x-default" href="{{ en_post.url | absolute_url }}">
+{%- endif -%}

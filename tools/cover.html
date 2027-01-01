@@ -1,0 +1,115 @@
+<!doctype html>
+<!--
+  Cover image generator. Open this file in a browser, fill in the fields and
+  download a 1200x630 PNG. Put it in assets/img/covers/ and point to it from
+  the post:
+
+    image:
+      path: /assets/img/covers/my-post.png
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Cover generator</title>
+    <style>
+      body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem auto; max-width: 900px; padding: 0 1rem; }
+      label { display: block; margin-bottom: 1rem; }
+      input { display: block; width: 100%; box-sizing: border-box; font: inherit; padding: 0.5rem; }
+      canvas { width: 100%; display: block; margin: 1rem 0; }
+      button { font: inherit; padding: 0.5rem 1rem; }
+    </style>
+  </head>
+  <body>
+    <label>Title <input id="title" value="Title of the post"></label>
+    <label>Small text above the title, for example the series and part <input id="kicker" value=""></label>
+    <canvas id="canvas" width="1200" height="630"></canvas>
+    <button id="download" type="button">Download PNG</button>
+
+    <script>
+      const ACCENT = '#0f766e';
+      const ACCENT_LIGHT = '#5eead4';
+      const BACKGROUND = '#12201f';
+      const FONT = '"Segoe UI", "Helvetica Neue", Arial, sans-serif';
+      const MARGIN = 80;
+      const SITE = 'softmaniak.com/blog';
+
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext('2d');
+      const title = document.getElementById('title');
+      const kicker = document.getElementById('kicker');
+
+      function wrap(text, maxWidth) {
+        const lines = [];
+        let line = '';
+        for (const word of text.trim().split(/\s+/)) {
+          const candidate = line ? `${line} ${word}` : word;
+          if (line && ctx.measureText(candidate).width > maxWidth) {
+            lines.push(line);
+            line = word;
+          } else {
+            line = candidate;
+          }
+        }
+        return [...lines, line];
+      }
+
+      // The same mark as assets/img/logo.svg, drawn on a 512x512 grid.
+      function drawMark(x, y, size) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(size / 512, size / 512);
+        ctx.fillStyle = ACCENT;
+        ctx.beginPath();
+        ctx.roundRect(0, 0, 512, 512, 96);
+        ctx.fill();
+        ctx.lineWidth = 34;
+        ctx.lineCap = ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#fff';
+        ctx.stroke(new Path2D('M180 142 L96 256 L180 370 M332 142 L416 256 L332 370'));
+        ctx.strokeStyle = ACCENT_LIGHT;
+        ctx.stroke(new Path2D('M204 262 L244 304 L314 212'));
+        ctx.restore();
+      }
+
+      function draw() {
+        const width = canvas.width - 2 * MARGIN;
+        ctx.fillStyle = BACKGROUND;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = ACCENT;
+        ctx.fillRect(0, 0, 16, canvas.height);
+
+        ctx.textBaseline = 'alphabetic';
+        ctx.font = `600 32px ${FONT}`;
+        ctx.fillStyle = ACCENT_LIGHT;
+        ctx.fillText(kicker.value, MARGIN, 120, width);
+
+        // The largest size at which the title fits in three lines.
+        let size = 92;
+        let lines;
+        do {
+          size -= 4;
+          ctx.font = `700 ${size}px ${FONT}`;
+          lines = wrap(title.value, width);
+        } while (size > 40 && (lines.length > 3 || lines.some((l) => ctx.measureText(l).width > width)));
+
+        ctx.fillStyle = '#fff';
+        lines.forEach((line, i) => ctx.fillText(line, MARGIN, 160 + size + i * size * 1.15, width));
+
+        drawMark(MARGIN, 490, 72);
+        ctx.font = `400 32px ${FONT}`;
+        ctx.fillStyle = '#c7d2d0';
+        ctx.fillText(SITE, MARGIN + 96, 537);
+      }
+
+      title.addEventListener('input', draw);
+      kicker.addEventListener('input', draw);
+      document.getElementById('download').addEventListener('click', () => {
+        const link = document.createElement('a');
+        link.download = `${title.value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      });
+      draw();
+    </script>
+  </body>
+</html>
