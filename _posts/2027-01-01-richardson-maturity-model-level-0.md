@@ -1,6 +1,14 @@
 ---
 title: "Richardson Maturity Model with The Office, part 2: Level 0"
 date: 2027-01-01 09:00:00 +0000
+description: "A failed request can return 200 OK. What Level 0 looks like and how to test it."
+categories: [Testing]
+tags: [api, rest, richardson-maturity-model, dotnet]
+image:
+  path: /assets/img/covers/richardson-maturity-model-level-0.png
+series: "Richardson Maturity Model with The Office"
+series_title: "Level 0: one endpoint to rule them all"
+published: false
 ---
 
 On Level 0 a failed request can return `200 OK`. If your test checks only the status code, it will stay green while the API tells you that something went wrong.
@@ -138,10 +146,10 @@ So on Level 0 there are two kinds of errors to cover:
 
 It is fine for an internal service with one client, where both sides are changed by the same team. Many well-known protocols also send everything to one address, for example SOAP, JSON-RPC and usually GraphQL. They have their own rules for errors, and a custom `action` field does not, so each team has to invent and document its own.
 
-# Conclusion
+## Conclusion
 
 On Level 0 the status code tells you that the message was delivered, not that it worked. Read the body.
 
-Next: [Level 1: resources]({% post_url 2027-01-01-richardson-maturity-model-level-1 %}).
+Next: Level 1: resources.
 
 Happy testing to all of you!

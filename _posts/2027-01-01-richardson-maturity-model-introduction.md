@@ -1,6 +1,13 @@
 ---
 title: "Richardson Maturity Model with The Office, part 1: Introduction"
 date: 2027-01-01 08:00:00 +0000
+description: "What the four maturity levels mean, and why a tester should care which one an API is on."
+categories: [Testing]
+tags: [api, rest, richardson-maturity-model, dotnet]
+image:
+  path: /assets/img/covers/richardson-maturity-model-introduction.png
+series: "Richardson Maturity Model with The Office"
+series_title: "Introduction"
 ---
 
 Almost every API I meet is called a "REST API". Some of them have one endpoint that accepts only POST. Some return `200 OK` together with an error message. Some are really nice to work with. All of them have the same label, so the label alone does not tell a tester much.
@@ -10,14 +17,14 @@ The Richardson Maturity Model (RMM) gives us better words for that. In this seri
 ## The series
 
 1. Introduction (you are here)
-2. [Level 0: one endpoint to rule them all]({% post_url 2027-01-01-richardson-maturity-model-level-0 %})
-3. [Level 1: resources]({% post_url 2027-01-01-richardson-maturity-model-level-1 %})
-4. [Level 2: HTTP verbs and status codes]({% post_url 2027-01-01-richardson-maturity-model-level-2 %})
-5. [Level 3: hypermedia controls]({% post_url 2027-01-01-richardson-maturity-model-level-3 %})
+2. Level 0: one endpoint to rule them all
+3. Level 1: resources
+4. Level 2: HTTP verbs and status codes
+5. Level 3: hypermedia controls
 
 ## Where does the model come from?
 
-Leonard Richardson presented it in a [talk at QCon in 2008](http://www.crummy.com/writing/speaking/2008-QCon/act3.html). Martin Fowler made it popular with his [article from 2010](https://martinfowler.com/articles/richardsonMaturityModel.html), which is still the best place to read about it.
+Leonard Richardson presented it in a [talk at QCon in 2008](https://www.crummy.com/writing/speaking/2008-QCon/act3.html). Martin Fowler made it popular with his [article from 2010](https://martinfowler.com/articles/richardsonMaturityModel.html), which is still the best place to read about it.
 
 The model has four levels, and each one adds a single idea to the previous one:
 
@@ -27,7 +34,6 @@ The model has four levels, and each one adds a single idea to the previous one:
 | 1 | Resources | `POST /api/v1/seasons/2/episodes/1` |
 | 2 | HTTP verbs and status codes | `GET /api/v2/seasons/2/episodes/1` |
 | 3 | Hypermedia controls | The same GET under `/api/v3`, with links in the response |
-{: style="display: block; overflow-x: auto;"}
 
 ## Level 2 is not "almost REST"
 
@@ -45,7 +51,6 @@ Because the level decides where the information about success and failure lives,
 | 1 | `POST /api/v1/seasons/99/episodes` | 200 | Only in the body |
 | 2 | `GET /api/v2/seasons/99/episodes` | 404 | In the status code and in the body |
 | 3 | `GET /api/v3/seasons/99/episodes` | 404 | In the status code and in the body, with a link to go back |
-{: style="display: block; overflow-x: auto;"}
 
 A test which checks only the status code would be green for the first two rows. We will come back to this in the next post.
 
@@ -70,10 +75,10 @@ One warning about the numbers. `v0` to `v3` in the paths are maturity levels, no
 
 One more limitation: TheOfficeAPI is read-only. You will not find creating or deleting episodes there, and I will say it clearly when it matters.
 
-# Conclusion
+## Conclusion
 
 The RMM does not tell you if an API is good. It tells you how much of HTTP the API really uses, and for us testers it is a hint where to look for errors.
 
-Next: [Level 0: one endpoint to rule them all]({% post_url 2027-01-01-richardson-maturity-model-level-0 %}).
+Next: Level 0: one endpoint to rule them all.
 
 Happy testing to all of you!

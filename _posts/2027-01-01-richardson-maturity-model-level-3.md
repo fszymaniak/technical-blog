@@ -1,6 +1,14 @@
 ---
 title: "Richardson Maturity Model with The Office, part 5: Level 3"
 date: 2027-01-01 12:00:00 +0000
+description: "Links in the response, a test that follows all of them, and when it is worth the effort."
+categories: [Testing]
+tags: [api, rest, richardson-maturity-model, dotnet]
+image:
+  path: /assets/img/covers/richardson-maturity-model-level-3.png
+series: "Richardson Maturity Model with The Office"
+series_title: "Level 3: hypermedia controls"
+published: false
 ---
 
 Most APIs do not need Level 3. It pays off only when the clients really follow the links, and many clients do not. Still, it is worth knowing, because it allows a kind of test that is not possible on the lower levels.
@@ -113,7 +121,7 @@ It can be a good choice when:
 
 It is probably too much when you have one frontend made by the same team. The links make every response bigger, somebody has to maintain them, and if the client builds the addresses on its own anyway, nobody gets the benefit.
 
-# Conclusion
+## Conclusion
 
 The whole series in one table:
 
@@ -123,7 +131,6 @@ The whole series in one table:
 | 1 | What are we talking about? | The body, and every part of the address |
 | 2 | What do we want, and did it work? | The status code, the headers and the body |
 | 3 | What can we do next? | All of the above, and where the links lead |
-{: style="display: block; overflow-x: auto;"}
 
 Do not chase the highest level. Find out which level your API is on, and test it according to the promises it makes.
 

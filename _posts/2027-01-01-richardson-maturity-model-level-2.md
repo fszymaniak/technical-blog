@@ -1,6 +1,14 @@
 ---
 title: "Richardson Maturity Model with The Office, part 4: Level 2"
 date: 2027-01-01 11:00:00 +0000
+description: "The first level where a status code is worth asserting on."
+categories: [Testing]
+tags: [api, rest, richardson-maturity-model, dotnet]
+image:
+  path: /assets/img/covers/richardson-maturity-model-level-2.png
+series: "Richardson Maturity Model with The Office"
+series_title: "Level 2: HTTP verbs and status codes"
+published: false
 ---
 
 Level 2 is the first level where a status code is worth asserting on. The API starts to use HTTP the way HTTP was designed, and our tests become simpler.
@@ -52,7 +60,6 @@ These are real answers from the API:
 | `GET /api/v2/seasons/2/episodes/99` | `404 Not Found` |
 | `GET /api/v2/seasons/abc` | `400 Bad Request` |
 | `DELETE /api/v2/seasons/2/episodes/1` | `405 Method Not Allowed` |
-{: style="display: block; overflow-x: auto;"}
 
 The last response also has the header `Allow: GET`. The server tells us which method is supported, and the specification requires it for `405`.
 
@@ -67,7 +74,6 @@ Two things, and I prefer to show them than to hide them.
 | Add an episode | `POST /seasons/2/episodes` | `201 Created` with a `Location` header |
 | Replace an episode | `PUT /seasons/2/episodes/1` | `200 OK` or `204 No Content` |
 | Delete an episode | `DELETE /seasons/2/episodes/1` | `204 No Content` |
-{: style="display: block; overflow-x: auto;"}
 
 Using only GET does not lower the level, because GET is the right verb for everything this API does.
 
@@ -113,10 +119,10 @@ public async Task DeleteEpisode_Returns405AndAllowHeader()
 
 A small trap: in .NET the `Allow` header is in `response.Content.Headers`, not in `response.Headers`.
 
-# Conclusion
+## Conclusion
 
 On Level 2 the verb says what we want and the status code says what we got. Many teams stop here, and for many APIs it is a reasonable place to stop.
 
-Next: [Level 3: hypermedia controls]({% post_url 2027-01-01-richardson-maturity-model-level-3 %}).
+Next: Level 3: hypermedia controls.
 
 Happy testing to all of you!
