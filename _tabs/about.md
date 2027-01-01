@@ -7,9 +7,6 @@ Hi, I'm Filip. I write here mostly about software testing.
 
 My goal is to help others understand testing topics. Some of them are new to me too, so expect me to learn along the way.
 
-> **Placeholder, to be written by Filip before the blog is switched over:** what you do now, how you got into testing, and what readers can ask you about. Two or three sentences are enough. Add a photo as `assets/img/filip.jpg`.
-{: .prompt-warning }
-
 ## What you will find here
 
 - **Testing in .NET**: examples in C#
