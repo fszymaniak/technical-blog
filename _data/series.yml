@@ -1,0 +1,11 @@
+# Texts of _includes/series-nav.html.
+
+en:
+  count: "Part :CURRENT of :TOTAL"
+  previous: Previous part
+  next: Next part
+
+pl:
+  count: "Część :CURRENT z :TOTAL"
+  previous: Poprzednia część
+  next: Następna część

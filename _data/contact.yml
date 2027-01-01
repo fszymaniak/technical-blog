@@ -1,0 +1,13 @@
+# Links at the bottom of the sidebar.
+
+- type: github
+  icon: "fab fa-github"
+
+- type: rss
+  icon: "fas fa-rss"
+  noblank: true
+
+# To add LinkedIn, fill in the address and remove the comment marks.
+# - type: linkedin
+#   icon: "fab fa-linkedin"
+#   url: ""

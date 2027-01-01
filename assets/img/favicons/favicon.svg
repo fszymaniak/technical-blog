@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Softmaniak Blog">
+  <rect width="512" height="512" fill="#0f766e"/>
+  <g fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M180 142 L96 256 L180 370"/>
+    <path d="M332 142 L416 256 L332 370"/>
+    <path d="M204 262 L244 304 L314 212" stroke="#5eead4"/>
+  </g>
+</svg>

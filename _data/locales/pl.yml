@@ -1,0 +1,87 @@
+# Polish interface texts, used on pages with `lang: pl`. Chirpy has no Polish
+# translation, so this file follows the structure of its `en.yml`.
+
+layout:
+  post: Wpis
+  category: Kategoria
+  tag: Tag
+
+tabs:
+  home: Strona główna
+  categories: Kategorie
+  tags: Tagi
+  archives: Archiwum
+  about: O mnie
+
+search:
+  hint: szukaj
+  cancel: Anuluj
+  no_results: Nic nie znaleziono.
+
+panel:
+  lastmod: Ostatnio zmienione
+  trending_tags: Popularne tagi
+  toc: Spis treści
+
+copyright:
+  license:
+    template: "Licencja wpisu: :LICENSE_NAME"
+    name: CC BY 4.0
+    link: https://creativecommons.org/licenses/by/4.0/deed.pl
+
+  brief: Pewne prawa zastrzeżone.
+  verbose: >-
+    O ile nie zaznaczono inaczej, wpisy na tej stronie są dostępne na licencji
+    Creative Commons Uznanie autorstwa 4.0 Międzynarodowe (CC BY 4.0).
+
+meta: Strona używa motywu :THEME i platformy :PLATFORM.
+
+not_found:
+  statement: Nie ma takiej strony.
+
+notification:
+  update_found: Dostępna jest nowa wersja strony
+  update: Odśwież
+
+theme:
+  light: Jasny
+  dark: Ciemny
+  system: Systemowy
+
+post:
+  written_by: Autor
+  posted: Opublikowano
+  updated: Zmieniono
+  words: słów
+  pageview_measure: wyświetleń
+  read_time:
+    unit: min
+    prompt: czytania
+  edit: Edytuj ten wpis
+  relate_posts: Zobacz też
+  share: Udostępnij
+  button:
+    next: Nowszy
+    previous: Starszy
+    copy_code:
+      succeed: Skopiowano!
+    share_link:
+      title: Kopiuj link
+      succeed: Link skopiowany!
+
+# JavaScript replaces the numeric date with a written one.
+df:
+  post:
+    strftime: "%d.%m.%Y"
+    dayjs: "LL"
+  archives:
+    strftime: "%m"
+    dayjs: "MMM"
+
+categories:
+  category_measure:
+    singular: kategoria
+    plural: kategorie
+  post_measure:
+    singular: wpis
+    plural: wpisy
