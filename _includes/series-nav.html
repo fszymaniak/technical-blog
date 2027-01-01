@@ -1,0 +1,56 @@
+{%- comment -%}
+  Navigation between the parts of a series. Every post with the same `series`
+  value in its front matter is a part, ordered by date. `series_title` is an
+  optional shorter name for the list.
+
+  Arguments:
+    position - 'top' for the list of parts, 'bottom' for the previous/next links
+{%- endcomment -%}
+
+{%- if page.series -%}
+  {%- assign parts = site.posts | where: 'series', page.series | sort: 'date' -%}
+
+  {%- if parts.size > 1 -%}
+    {%- for part in parts -%}
+      {%- if part.url == page.url -%}
+        {%- assign current = forloop.index -%}
+        {%- assign prev_index = forloop.index0 | minus: 1 -%}
+        {%- assign next_index = forloop.index -%}
+      {%- endif -%}
+    {%- endfor -%}
+
+    {%- if include.position == 'top' -%}
+      <details class="series-nav mt-4">
+        <summary>
+          <span class="series-nav-name">{{ page.series }}</span>
+          <span class="series-nav-count">Part {{ current }} of {{ parts.size }}</span>
+        </summary>
+        <ol>
+          {%- for part in parts -%}
+            {%- assign label = part.series_title | default: part.title -%}
+            {%- if part.url == page.url -%}
+              <li aria-current="page">{{ label }}</li>
+            {%- else -%}
+              <li><a href="{{ part.url | relative_url }}">{{ label }}</a></li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ol>
+      </details>
+    {%- else -%}
+      <nav class="series-steps" aria-label="{{ page.series | escape }}">
+        {%- if prev_index >= 0 -%}
+          {%- assign part = parts[prev_index] -%}
+          <a class="series-prev" href="{{ part.url | relative_url }}">
+            <span>Previous part</span>{{ part.series_title | default: part.title }}
+          </a>
+        {%- endif -%}
+        {%- if next_index < parts.size -%}
+          {%- assign part = parts[next_index] -%}
+          <a class="series-next" href="{{ part.url | relative_url }}">
+            <span>Next part</span>{{ part.series_title | default: part.title }}
+          </a>
+        {%- endif -%}
+      </nav>
+    {%- endif -%}
+  {%- endif -%}
+{%- endif -%}

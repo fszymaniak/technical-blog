@@ -1,0 +1,121 @@
+---
+---
+
+@use 'abstracts/variables' with (
+  $theme: '{{ site.theme_mode }}'
+);
+
+/* prettier-ignore */
+@use 'main
+{%- if jekyll.environment == 'production' -%}
+  .bundle
+{%- endif -%}
+';
+
+/* append your custom style below */
+
+/* One accent colour. Change it here and in tools/cover.html. */
+@mixin accent-light {
+  --accent: #0f766e;
+  --accent-soft: rgb(15 118 110 / 8%);
+  --link-color: var(--accent);
+  --toc-highlight: var(--accent);
+  --btn-share-hover-color: var(--accent);
+  --checkbox-checked-color: var(--accent);
+}
+
+@mixin accent-dark {
+  --accent: #5eead4;
+  --accent-soft: rgb(94 234 212 / 8%);
+  --link-color: var(--accent);
+  --link-underline-color: rgb(94 234 212 / 35%);
+  --toc-highlight: var(--accent);
+  --btn-share-hover-color: var(--accent);
+}
+
+:root[data-bs-theme],
+:root:not([data-bs-theme]) {
+  @include accent-light;
+}
+
+:root[data-bs-theme='dark'] {
+  @include accent-dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-bs-theme]) {
+    @include accent-dark;
+  }
+}
+
+/* Show whole covers on the home page. The background matches tools/cover.html. */
+#post-list .post-preview img {
+  object-fit: contain;
+  background: #12201f;
+}
+
+#sidebar .nav-item.active .nav-link {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+/* Series navigation, see _includes/series-nav.html */
+.series-nav {
+  border: 1px solid var(--tb-border-color);
+  border-left: 3px solid var(--accent);
+  border-radius: 0.5rem;
+  background: var(--accent-soft);
+  padding: 0.75rem 1rem;
+
+  summary {
+    cursor: pointer;
+  }
+
+  .series-nav-name {
+    font-weight: 600;
+    color: var(--heading-color);
+  }
+
+  .series-nav-count {
+    margin-left: 0.5rem;
+    color: var(--text-muted-color);
+    font-size: 0.9rem;
+  }
+
+  ol {
+    margin: 0.75rem 0 0;
+    padding-left: 1.5rem;
+  }
+
+  li[aria-current] {
+    font-weight: 600;
+  }
+}
+
+.series-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 2.5rem 0;
+
+  a {
+    flex: 1 1 14rem;
+    border: 1px solid var(--tb-border-color);
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+
+    &:hover {
+      border-color: var(--accent);
+      text-decoration: none;
+    }
+  }
+
+  span {
+    display: block;
+    color: var(--text-muted-color);
+    font-size: 0.85rem;
+  }
+
+  .series-next {
+    text-align: right;
+  }
+}
