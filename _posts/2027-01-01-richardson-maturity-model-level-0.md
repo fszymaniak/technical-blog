@@ -136,9 +136,9 @@ So there are two kinds of errors to cover at Level 0:
 - business errors, with `200` and `success: false`,
 - malformed requests, with `400` and a completely different body.
 
-## Is it ever a good idea?
+## When it's a good idea
 
-Sure, for example in an internal service with one client, when the same team changes both sides. SOAP, JSON-RPC and usually GraphQL send everything to one address too. The difference is that they come with rules for reporting errors. If you invent your own `action` field, you have to invent and document those rules as well.
+One address is fine for an internal service with one client, when the same team changes both sides. SOAP, JSON-RPC and usually GraphQL send everything to one address too. The difference is that they come with rules for reporting errors. If you invent your own `action` field, you have to invent and document those rules as well.
 
 In the next part every season and episode gets its own address. The `200` for season 99 stays, unfortunately.
 

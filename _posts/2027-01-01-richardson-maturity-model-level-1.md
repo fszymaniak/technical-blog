@@ -83,9 +83,9 @@ Now that the address carries information, it can also be wrong. I tried three:
 | `POST /api/v1/seasons/abc/episodes` | 400, `application/problem+json` | Model validation in ASP.NET Core |
 | `POST /api/v1/seasons/2` | 404, empty body | Routing, there is no such endpoint |
 
-Each one got a different answer from a different place. The last one is the odd one: you can ask for all seasons, or for the episodes of season 2, but not for season 2 itself. That endpoint appears only at Level 2.
+Each one got a different answer from a different place. The last one is odd. You can ask for all seasons, or for the episodes of season 2, but not for season 2 itself. That endpoint appears only at Level 2.
 
-It's an easy gap to miss, and an easy one to find if you go through the path piece by piece: `/seasons`, `/seasons/2`, `/seasons/2/episodes`.
+You'll find gaps like this if you go through the path piece by piece: `/seasons`, `/seasons/2`, `/seasons/2/episodes`.
 
 In the next part we finally get a proper `404`.
 

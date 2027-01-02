@@ -17,7 +17,7 @@ The resources stay as they were at [Level 1]({% post_url 2027-01-01-richardson-m
 
 ## The change in the code
 
-It's surprisingly small. `[HttpPost]` becomes `[HttpGet]`:
+`[HttpPost]` becomes `[HttpGet]`:
 
 ```csharp
 [HttpGet("{episodeNumber}")]
@@ -54,9 +54,9 @@ GET comes with two promises from the [HTTP specification](https://www.rfc-editor
 
 That last response also has an `Allow: GET` header, which the specification requires with a `405`.
 
-## Where are POST, PUT and DELETE?
+## No POST, PUT or DELETE
 
-There aren't any. The show ended in 2013, so the data doesn't change and the API is read-only. If you could edit episodes, it would look more or less like this:
+The show ended in 2013, so the data doesn't change and the API is read-only. If you could edit episodes, it would look more or less like this:
 
 | Operation | Request | Typical success code |
 | :---- | :---- | :---- |
@@ -70,7 +70,7 @@ Having only GET doesn't lower the level. Everything this API does is reading, an
 
 Ask for season `99` and you get our own format, with `success` and `error`. Ask for season `abc` and you get `application/problem+json` from ASP.NET Core. Both status codes are correct, but the client has to understand two different bodies.
 
-The maturity model has nothing to say about this. I'd still report it. There is even a standard that would cover both cases: [Problem Details, RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html).
+The maturity model doesn't cover this, but I'd report it. There is even a standard that would cover both cases: [Problem Details, RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html).
 
 ## Testing it
 

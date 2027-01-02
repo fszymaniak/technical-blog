@@ -35,11 +35,11 @@ Each level adds one idea to the previous one:
 | 2 | HTTP verbs and status codes | `GET /api/v2/seasons/2/episodes/1` |
 | 3 | Hypermedia controls | The same GET under `/api/v3`, with links in the response |
 
-## So Level 2 is 66% REST?
+## Level 2 isn't 66% REST
 
-It's tempting to read the table that way, but no. Fowler writes that the RMM "is not a definition of levels of REST itself", and Roy Fielding, who came up with REST, says Level 3 is a pre-condition for it. By his definition most of what we call REST isn't.
+It's tempting to read the table that way, but Fowler writes that the RMM "is not a definition of levels of REST itself", and Roy Fielding, who came up with REST, says Level 3 is a pre-condition for it. By his definition most of what we call REST isn't.
 
-That doesn't make a Level 2 API bad. The model only tells you how much of HTTP an API uses. Whether it's fast, secure or pleasant to work with is a separate question.
+That doesn't make a Level 2 API bad. The model only tells you how much of HTTP an API uses. You can have a fast, secure Level 2 API that's pleasant to work with.
 
 ## What's in it for a tester
 
@@ -52,7 +52,7 @@ The level tells you where to look for errors. I asked each level for season 99, 
 | 2 | `GET /api/v2/seasons/99/episodes` | 404 | In the status code and in the body |
 | 3 | `GET /api/v3/seasons/99/episodes` | 404 | In the status code and in the body, with a link to go back |
 
-If your test checks only the status code, it passes on the first two rows. More on that in the next part.
+If your test checks only the status code, it passes on the first two rows.
 
 ## Run it yourself
 
@@ -73,7 +73,7 @@ curl http://localhost:5000/api/v2/seasons
 
 Don't copy the `v0` to `v3` naming into a real project. Here the numbers are maturity levels, while everywhere else `/v2` means the second version of an API.
 
-Also, the API is read-only, so there is no adding or deleting episodes. I'll come back to this at Level 2, where it matters most.
+Also, the API is read-only, so there is no adding or deleting episodes.
 
 Next up is Level 0, where asking for a season that doesn't exist gets you a cheerful `200 OK`.
 

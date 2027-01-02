@@ -39,7 +39,7 @@ A Level 3 API works the same way. Along with the data, it sends links to the pla
 
 `rel` says what a link means and `href` says where it goes. A client should look for the right `rel` and use whatever `href` it finds there, without building addresses on its own.
 
-There's no `previous` link, because this is the first episode of the season. The last one has no `next`. The client doesn't have to know how many episodes there are, it just shows the "next" button when the link is there. In the code it's a simple `if`:
+There's no `previous` link, because this is the first episode of the season. The last one has no `next`. The client doesn't have to know how many episodes there are, it shows the "next" button when the link is there. In the code it's an `if`:
 
 ```csharp
 if (episodeNumber < allEpisodes.Count)
@@ -59,7 +59,7 @@ Errors have links as well. Ask for episode 99 of season 2 and, next to the `404`
 
 There's no front door. Fielding wrote that a REST API "should be entered with no prior knowledge beyond the initial URI (bookmark) and set of standardized media types". Here you have to know about `/api/v3/seasons`, because the root address `/` responds but doesn't link there.
 
-The links are also only for reading. Hypermedia gets really useful when it shows what you're allowed to do right now, like an order that has a `cancel` link only until it ships. A read-only API has nothing like that to show.
+The links are also only for reading. Hypermedia gets useful when it shows what you're allowed to do right now, like an order that has a `cancel` link only until it ships. A read-only API has nothing like that to show.
 
 And the format is home-made: plain `application/json` with a `links` array that a client has to learn from our documentation. Ready formats exist, for example [HAL](https://stateless.group/hal_specification.html).
 
@@ -67,9 +67,9 @@ So by the model this is Level 3, and by Fielding's strict definition it still is
 
 ## Let the test click through everything
 
-You could check that a link is there. But a link can be there and lead nowhere, so it's better to follow it.
+You could check that a link is there, but it may lead nowhere, so follow it.
 
-The test below starts at one address, follows every link it finds and checks that each of them works. In other words, a tiny crawler:
+The test below starts at one address, follows every link it finds and checks that each of them works. It's a tiny crawler:
 
 ```csharp
 [Fact]
@@ -106,13 +106,13 @@ Run against the API, it finds 207 addresses and all of them return `200`. The te
 
 Don't skip the last assertion. Without it, an API that returns no links at all would also pass.
 
-One warning: this is fine for links that are safe to open. If yours include `DELETE` or `POST`, filter by `method` first, or the test will click those too.
+This is fine for links that are safe to open. If yours include `DELETE` or `POST`, filter by `method` first, or the test will click those too.
 
 ## When it's worth it
 
 I'd consider Level 3 when strangers write the clients and you want to be able to change addresses without breaking their code, or when a resource goes through stages and the available actions depend on where it is.
 
-With one frontend built by the same team, I'd skip it. The responses get bigger, somebody has to maintain the links, and if the frontend builds the addresses itself anyway, nobody gains anything.
+With one frontend built by the same team, I'd skip it. The responses get bigger, somebody has to maintain the links, and if the frontend builds the addresses itself anyway, nobody uses them.
 
 ## The whole series in one table
 
