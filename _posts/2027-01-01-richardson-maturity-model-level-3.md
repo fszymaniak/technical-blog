@@ -11,19 +11,15 @@ series_title: "Level 3: hypermedia controls"
 published: false
 ---
 
-Most APIs do not need Level 3. It pays off only when the clients really follow the links, and many clients do not. Still, it is worth knowing, because it allows a kind of test that is not possible on the lower levels.
+You probably don't need Level 3. It pays off when clients actually follow the links in the responses, and many never do. I still think it's worth knowing, if only because you can test it in a way that isn't possible on the lower levels.
 
-This is the last part of the series. The previous one was about [Level 2]({% post_url 2027-01-01-richardson-maturity-model-level-2 %}).
+This is the last part of the series, right after [Level 2]({% post_url 2027-01-01-richardson-maturity-model-level-2 %}).
 
-## What is Level 3?
+## HATEOAS, or just links
 
-The official name is HATEOAS: Hypermedia As The Engine Of Application State. The name is terrible, but the idea is known to everybody who has used a web page. You do not remember the address of every page in a shop. You open the main page and click the links.
+The official name is Hypermedia As The Engine Of Application State, HATEOAS for short. It's a terrible name for something you do every day. You don't memorise the address of every page in an online shop, you open the main page and click.
 
-On Level 3 an API works in the same way. The response contains the data and also the links to what you can do next.
-
-## How does it look?
-
-`GET /api/v3/seasons/2/episodes/1`, showing only the `data` part:
+A Level 3 API works the same way. Along with the data, it sends links to the places you can go next. This is the `data` part of `GET /api/v3/seasons/2/episodes/1`:
 
 ```json
 {
@@ -41,9 +37,9 @@ On Level 3 an API works in the same way. The response contains the data and also
 }
 ```
 
-`rel` tells us what the link means, and `href` tells us where it goes. The client should depend on `rel` and treat `href` as something it does not build on its own.
+`rel` says what a link means and `href` says where it goes. A client should look for the right `rel` and use whatever `href` it finds there, without building addresses on its own.
 
-Notice that there is no `previous` link, because this is the first episode of the season. The last episode has no `next`. The client does not need to know how many episodes there are. It shows the "next" button when the link exists. The state of the resource decides which links we get:
+There's no `previous` link, because this is the first episode of the season. The last one has no `next`. The client doesn't have to know how many episodes there are, it just shows the "next" button when the link is there. In the code it's a simple `if`:
 
 ```csharp
 if (episodeNumber < allEpisodes.Count)
@@ -57,23 +53,23 @@ if (episodeNumber < allEpisodes.Count)
 }
 ```
 
-Errors have links too. For episode 99 of season 2 we get `404` and links to the episodes of this season, to the season and to all seasons, so the client has a way back.
+Errors have links as well. Ask for episode 99 of season 2 and, next to the `404`, you get links to the episodes of that season, to the season and to the list of all seasons.
 
-## What is missing here?
+## What's still missing
 
-The same as before, I prefer to show the gaps.
+There's no front door. Fielding wrote that a REST API "should be entered with no prior knowledge beyond the initial URI (bookmark) and set of standardized media types". Here you have to know about `/api/v3/seasons`, because the root address `/` responds but doesn't link there.
 
-- **There is no front door.** Fielding wrote that a REST API "should be entered with no prior knowledge beyond the initial URI (bookmark) and set of standardized media types". In TheOfficeAPI you have to know `/api/v3/seasons`. The root address `/` responds, but it does not link there. A link from the root would fix it.
-- **The links only read.** Hypermedia is most useful when the links show which actions are allowed now, for example an order with a `cancel` link only until it is shipped. A read-only API cannot show that.
-- **The format is our own.** The response is plain `application/json` with a custom `links` array, so a client has to learn it from our documentation. There are formats made for this, for example [HAL](https://stateless.group/hal_specification.html).
+The links are also only for reading. Hypermedia gets really useful when it shows what you're allowed to do right now, like an order that has a `cancel` link only until it ships. A read-only API has nothing like that to show.
 
-So we have Level 3 in the sense of the model, and by Fielding's strict definition it is still not full REST. As I wrote in the [introduction]({% post_url 2027-01-01-richardson-maturity-model-introduction %}), these are two different things.
+And the format is home-made: plain `application/json` with a `links` array that a client has to learn from our documentation. Ready formats exist, for example [HAL](https://stateless.group/hal_specification.html).
 
-## How to test it?
+So by the model this is Level 3, and by Fielding's strict definition it still isn't REST. The [introduction]({% post_url 2027-01-01-richardson-maturity-model-introduction %}) explains why those are two different things.
 
-The easy way is to check that a link exists. It is not enough, because a link can exist and lead nowhere.
+## Let the test click through everything
 
-The better way is to let the test behave like a client: start from one address, follow every link and check that each one works. It is a small crawler:
+You could check that a link is there. But a link can be there and lead nowhere, so it's better to follow it.
+
+The test below starts at one address, follows every link it finds and checks that each of them works. In other words, a tiny crawler:
 
 ```csharp
 [Fact]
@@ -106,24 +102,19 @@ private static IEnumerable<string> FindLinks(JsonElement element) => element.Val
 };
 ```
 
-I ran it against the API: it found 207 addresses, and every one returned `200`. The test knows only the first address and the last episode. If somebody adds a new link tomorrow, it will be checked without changing the test.
+Run against the API, it finds 207 addresses and all of them return `200`. The test itself knows only two: where to start and the last episode of the show. Add a new link tomorrow and it will be checked too, without touching the test.
 
-The last assertion is important. Without it, an API which returns no links at all would also pass.
+Don't skip the last assertion. Without it, an API that returns no links at all would also pass.
 
-A crawler like this works for links that are safe to follow. If your API has links with `DELETE` or `POST`, filter by `method` first, or you will have a very bad day.
+One warning: this is fine for links that are safe to open. If yours include `DELETE` or `POST`, filter by `method` first, or the test will click those too.
 
-## Do you need Level 3?
+## When it's worth it
 
-It can be a good choice when:
+I'd consider Level 3 when strangers write the clients and you want to be able to change addresses without breaking their code, or when a resource goes through stages and the available actions depend on where it is.
 
-- the clients are written by people you do not know, and you want to change addresses without breaking them,
-- the resource has a workflow, and the available actions depend on its state.
+With one frontend built by the same team, I'd skip it. The responses get bigger, somebody has to maintain the links, and if the frontend builds the addresses itself anyway, nobody gains anything.
 
-It is probably too much when you have one frontend made by the same team. The links make every response bigger, somebody has to maintain them, and if the client builds the addresses on its own anyway, nobody gets the benefit.
-
-## Conclusion
-
-The whole series in one table:
+## The whole series in one table
 
 | Level | The question it answers | What to assert on |
 | :---- | :---- | :---- |
@@ -132,8 +123,8 @@ The whole series in one table:
 | 2 | What do we want, and did it work? | The status code, the headers and the body |
 | 3 | What can we do next? | All of the above, and where the links lead |
 
-Do not chase the highest level. Find out which level your API is on, and test it according to the promises it makes.
+Before you start testing an API, find out which level it's on. You'll know what it promises, and what to check.
 
-The code is on [GitHub](https://github.com/fszymaniak/TheOfficeAPI). Suggestions and constructive feedback are more than welcome in the [Issues tab](https://github.com/fszymaniak/technical-blog/issues).
+The code is on [GitHub](https://github.com/fszymaniak/TheOfficeAPI). If something here is wrong or unclear, let me know in the [Issues tab](https://github.com/fszymaniak/technical-blog/issues).
 
-This is the way! Happy testing to all of you!
+This is the way! Happy testing!

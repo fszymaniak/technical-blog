@@ -11,19 +11,15 @@ series_title: "Level 0: one endpoint to rule them all"
 published: false
 ---
 
-On Level 0 a failed request can return `200 OK`. If your test checks only the status code, it will stay green while the API tells you that something went wrong.
+Ask a Level 0 API for something that doesn't exist and it may well answer `200 OK`. A test that checks only the status code will be happy with that.
 
-This is part 2 of the series. If you missed the beginning, start with the [introduction]({% post_url 2027-01-01-richardson-maturity-model-introduction %}).
+If you missed the beginning, start with the [introduction]({% post_url 2027-01-01-richardson-maturity-model-introduction %}).
 
-## What is Level 0?
+## One endpoint for everything
 
-Fowler describes it as using HTTP "as a transport system for remote interactions, but without using any of the mechanisms of the web". There is one address and one method, and the body says what we want to do. Its other name is "the Swamp of POX", where POX means Plain Old XML. We use JSON here, but the swamp is the same.
+Fowler describes Level 0 as using HTTP "as a transport system for remote interactions, but without using any of the mechanisms of the web". In practice you get one address, one method, and a body that says what you want. He also calls it "the Swamp of POX", from Plain Old XML. We have JSON now, but it's the same swamp.
 
-Imagine an office where every request goes to one reception desk, and you have to explain on paper what you need. That is our endpoint.
-
-## How does it look?
-
-Everything goes to `POST /api/v0/theOffice`, and `action` decides what happens:
+Picture an office with a single reception desk. Whatever you need, you go there and hand over a note. Our desk is `POST /api/v0/theOffice`, and the note has an `action` field:
 
 ```http
 POST /api/v0/theOffice
@@ -50,7 +46,7 @@ Content-Type: application/json
 }
 ```
 
-There are three actions: `getAllSeasons`, `getSeasonEpisodes` and `getEpisode`. In the controller it is one method with one `switch`. Here it is, shortened:
+There are two more actions, `getAllSeasons` and `getSeasonEpisodes`. All three land in the same controller method, in one `switch`. I've cut it down a bit:
 
 ```csharp
 [HttpPost("theOffice")]
@@ -77,11 +73,11 @@ public IActionResult HandleRequest([FromBody] ApiRequest request)
 }
 ```
 
-Look at the `default` branch. We do not know this action, and we still return `Ok`.
+Look at `default`. The API has no idea what you asked for and it still returns `Ok`.
 
-## The failure which looks like a success
+## Season 99
 
-Let's ask for season 99:
+Here is the answer for a season that was never made:
 
 ```json
 {
@@ -92,11 +88,9 @@ Let's ask for season 99:
 }
 ```
 
-The status code is `200`. Anything that looks only at the status code will count it as a success: a monitoring dashboard, a retry policy, `EnsureSuccessStatusCode()` in C#, and your test.
+The status code is `200`. Your monitoring will count this as a success. So will a retry policy, and so will `EnsureSuccessStatusCode()` in C#.
 
-## How to test it?
-
-Assert on the body every time. This is a test from the repository:
+That's why tests at this level have to read the body. This one is from the repository:
 
 ```csharp
 [Fact]
@@ -119,11 +113,11 @@ public async Task GetEpisode_WithInvalidSeason_ReturnsErrorResponse()
 }
 ```
 
-`HttpStatusCode.OK` in a test for an error looks wrong, but this is the contract of Level 0. The assertion that really checks something is `Assert.False(apiResponse.Success)`.
+`HttpStatusCode.OK` in a test for an error looks like a mistake, but that's the contract here. `Assert.False(apiResponse.Success)` is the line that does the work.
 
-## "Always 200" is not always true
+## Except when it isn't 200
 
-What if we send text instead of a number?
+Now send text where the API expects a number:
 
 ```json
 {
@@ -133,23 +127,19 @@ What if we send text instead of a number?
 }
 ```
 
-This time we get `400 Bad Request` with the content type `application/problem+json`, so the body has a different shape and there is no `success` field at all.
+You get `400 Bad Request`, with the content type `application/problem+json` and no `success` field anywhere.
 
-The reason is the `[ApiController]` attribute. ASP.NET Core validates the request before our method runs, and when the JSON does not match the model, the framework answers on its own. The code of the controller says "always 200", and the running API says something else. A unit test of the controller would not find it, because it skips this part of the pipeline. An integration test would.
+This comes from the `[ApiController]` attribute. ASP.NET Core validates the request before our method runs, and if the JSON doesn't fit the model, the framework sends its own response. Read the controller and you'd swear it always returns 200. A unit test of the controller would agree, because it skips that step. You need an integration test to catch it.
 
-So on Level 0 there are two kinds of errors to cover:
+So there are two kinds of errors to cover at Level 0:
 
-- business errors: `200` and `success: false`,
-- malformed requests: `400` and a different body.
+- business errors, with `200` and `success: false`,
+- malformed requests, with `400` and a completely different body.
 
-## When is Level 0 fine?
+## Is it ever a good idea?
 
-It is fine for an internal service with one client, where both sides are changed by the same team. Many well-known protocols also send everything to one address, for example SOAP, JSON-RPC and usually GraphQL. They have their own rules for errors, and a custom `action` field does not, so each team has to invent and document its own.
+Sure, for example in an internal service with one client, when the same team changes both sides. SOAP, JSON-RPC and usually GraphQL send everything to one address too. The difference is that they come with rules for reporting errors. If you invent your own `action` field, you have to invent and document those rules as well.
 
-## Conclusion
+In the next part every season and episode gets its own address. The `200` for season 99 stays, unfortunately.
 
-On Level 0 the status code tells you that the message was delivered, not that it worked. Read the body.
-
-Next: Level 1: resources.
-
-Happy testing to all of you!
+Happy testing!

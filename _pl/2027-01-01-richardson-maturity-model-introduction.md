@@ -1,16 +1,16 @@
 ---
-title: "Model dojrzałości Richardsona i The Office, część 1: Wstęp"
+title: "Model dojrzałości Richardsona na przykładzie The Office, część 1: Wstęp"
 date: 2027-01-01 08:00:00 +0000
-description: "Co oznaczają cztery poziomy dojrzałości i dlaczego tester powinien wiedzieć, na którym jest API."
+description: "Cztery poziomy dojrzałości API i co z nich ma tester."
 image:
   path: /assets/img/covers/richardson-maturity-model-introduction.png
-series: "Model dojrzałości Richardsona i The Office"
+series: "Model dojrzałości Richardsona na przykładzie The Office"
 series_title: "Wstęp"
 ---
 
-Prawie każde API, na które trafiam, nazywa się „REST API”. Jedne mają jeden endpoint, który przyjmuje tylko POST. Inne zwracają `200 OK` razem z komunikatem o błędzie. Z niektórymi naprawdę dobrze się pracuje. Wszystkie mają tę samą etykietę, więc sama etykieta niewiele mówi testerowi.
+Nazwij dowolne API po HTTP „REST API”, a nikt nie zaprotestuje. Może mieć jeden endpoint, który przyjmuje tylko POST. Może odpowiadać `200 OK` i dopiero w body tłumaczyć, że coś się wysypało. Nadal REST, a jakże.
 
-Model dojrzałości Richardsona (Richardson Maturity Model, w skrócie RMM) pozwala to lepiej nazwać. W tej serii przejdziemy przez jego poziomy na przykładzie jednego małego API, zbudowanego cztery razy: [TheOfficeAPI](https://github.com/fszymaniak/TheOfficeAPI). Udostępnia ono sezony i odcinki serialu The Office, jest napisane w .NET 10, a każdy poziom zwraca te same dane. Zmienia się tylko sposób rozmowy z API.
+Model dojrzałości Richardsona (Richardson Maturity Model, RMM) pozwala mówić o tym dokładniej. Ma cztery poziomy, od 0 do 3. Pokażę je na [TheOfficeAPI](https://github.com/fszymaniak/TheOfficeAPI), małym API w .NET 10 z sezonami i odcinkami The Office. Te same dane są tam wystawione cztery razy, raz na każdy poziom, więc dobrze widać, co się między nimi zmienia.
 
 ## Seria
 
@@ -20,39 +20,39 @@ Model dojrzałości Richardsona (Richardson Maturity Model, w skrócie RMM) pozw
 4. Poziom 2: metody HTTP i kody odpowiedzi
 5. Poziom 3: hipermedia
 
-## Skąd wziął się ten model?
+## Skąd się wziął ten model
 
-Leonard Richardson przedstawił go w [prezentacji na QCon w 2008 roku](https://www.crummy.com/writing/speaking/2008-QCon/act3.html). Spopularyzował go Martin Fowler w [artykule z 2010 roku](https://martinfowler.com/articles/richardsonMaturityModel.html), od którego nadal najlepiej zacząć lekturę.
+Leonard Richardson pokazał go w [prezentacji na QCon w 2008 roku](https://www.crummy.com/writing/speaking/2008-QCon/act3.html), a spopularyzował Martin Fowler [artykułem z 2010 roku](https://martinfowler.com/articles/richardsonMaturityModel.html). Jeśli masz przeczytać na ten temat jeszcze tylko jedną rzecz, niech to będzie Fowler.
 
-Model ma cztery poziomy, a każdy dokłada do poprzedniego jeden pomysł:
+Każdy poziom dokłada jeden pomysł do poprzedniego:
 
 | Poziom | Co dodaje | Jak to wygląda w TheOfficeAPI |
 | :---- | :---- | :---- |
-| 0 | HTTP tylko jako transport | `POST /api/v0/theOffice` z polem `action` w treści żądania |
+| 0 | HTTP tylko jako transport | `POST /api/v0/theOffice` z polem `action` w body |
 | 1 | Zasoby | `POST /api/v1/seasons/2/episodes/1` |
 | 2 | Metody HTTP i kody odpowiedzi | `GET /api/v2/seasons/2/episodes/1` |
 | 3 | Hipermedia | Ten sam GET pod `/api/v3`, z linkami w odpowiedzi |
 
-## Poziom 2 to nie „prawie REST”
+## Czyli poziom 2 to REST w 66%?
 
-Łatwo odczytać tę tabelę tak, że poziom 2 to „REST w 66%”. To tak nie działa. Fowler podkreśla, że RMM nie jest definicją poziomów samego REST. Roy Fielding, który zdefiniował REST, uważa poziom 3 za warunek wstępny. Według jego definicji API na poziomie 2 nie jest więc jeszcze REST-owe, a API na poziomie 3 nie staje się takie automatycznie.
+Kusi, żeby tak czytać tę tabelę, ale nie. Fowler wprost pisze, że RMM nie definiuje poziomów REST-a, a według Roya Fieldinga, który REST wymyślił, poziom 3 to dopiero warunek wstępny. Jeśli trzymać się jego definicji, większość tego, co nazywamy REST-em, nim nie jest.
 
-Czy to znaczy, że API na poziomie 2 jest złe? Nie. Model opisuje, jak API korzysta z HTTP. Nie mówi, czy jest szybkie, bezpieczne, dobrze udokumentowane albo przydatne. Traktuj go jak słownik, a nie jak ocenę.
+Nie znaczy to, że API na poziomie 2 jest złe. Model mówi tylko, ile z HTTP dane API wykorzystuje. Czy jest szybkie, bezpieczne i wygodne, to już osobna sprawa.
 
-## Dlaczego ma to obchodzić testera?
+## Co z tego ma tester
 
-Bo od poziomu zależy, gdzie API informuje o sukcesie i błędzie, a właśnie to sprawdzamy w asercjach. Zapytajmy każdy poziom o sezon 99, który nie istnieje (dziewięć wystarczyło):
+Poziom podpowiada, gdzie szukać błędów. Zapytajmy na każdym o sezon 99, którego nie ma (dziewięć wystarczyło):
 
 | Poziom | Żądanie | Kod odpowiedzi | Gdzie jest błąd? |
 | :---- | :---- | :---- | :---- |
-| 0 | `POST /api/v0/theOffice` | 200 | Tylko w treści |
-| 1 | `POST /api/v1/seasons/99/episodes` | 200 | Tylko w treści |
-| 2 | `GET /api/v2/seasons/99/episodes` | 404 | W kodzie i w treści |
-| 3 | `GET /api/v3/seasons/99/episodes` | 404 | W kodzie i w treści, razem z linkiem powrotnym |
+| 0 | `POST /api/v0/theOffice` | 200 | Tylko w body |
+| 1 | `POST /api/v1/seasons/99/episodes` | 200 | Tylko w body |
+| 2 | `GET /api/v2/seasons/99/episodes` | 404 | W kodzie i w body |
+| 3 | `GET /api/v3/seasons/99/episodes` | 404 | W kodzie i w body, razem z linkiem powrotnym |
 
-Test, który sprawdza tylko kod odpowiedzi, byłby zielony w dwóch pierwszych wierszach. Wrócimy do tego w następnym wpisie.
+Jeśli Twój test sprawdza tylko kod odpowiedzi, w dwóch pierwszych wierszach przejdzie. Więcej o tym w następnej części.
 
-## Uruchom to u siebie
+## Odpal to u siebie
 
 Potrzebujesz [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0):
 
@@ -62,21 +62,17 @@ cd TheOfficeAPI
 dotnet run --project src/TheOfficeAPI
 ```
 
-API działa pod adresem `http://localhost:5000`, a Swagger UI pod `http://localhost:5000/swagger`, z listą do przełączania poziomów. Wszystkie cztery działają jednocześnie, więc możesz je porównać obok siebie:
+API wstaje na `http://localhost:5000`. Swagger UI jest pod `http://localhost:5000/swagger`, a poziomy przełączasz tam z listy. Wszystkie cztery działają naraz, więc możesz je porównać:
 
 ```bash
 curl -X POST http://localhost:5000/api/v1/seasons
 curl http://localhost:5000/api/v2/seasons
 ```
 
-Jedno ostrzeżenie co do numerów. `v0` do `v3` w ścieżkach to poziomy dojrzałości, a nie wersje produktu. W prawdziwym projekcie `/v2` zwykle oznacza „drugą wersję kontraktu”, więc nie kopiuj tego nazewnictwa.
+Nie przenoś nazw `v0`–`v3` do prawdziwego projektu. Tutaj to poziomy dojrzałości, a wszędzie indziej `/v2` oznacza drugą wersję API.
 
-I jedno ograniczenie: TheOfficeAPI służy tylko do odczytu. Nie ma w nim dodawania ani usuwania odcinków, o czym przypomnę tam, gdzie to ważne.
+I jeszcze jedno: to API służy tylko do odczytu, więc odcinka nie dodasz ani nie usuniesz. Wrócę do tego przy poziomie 2, bo tam ma to największe znaczenie.
 
-## Podsumowanie
-
-RMM nie powie Ci, czy API jest dobre. Powie, jak dużą część HTTP naprawdę wykorzystuje, a dla nas, testerów, to wskazówka, gdzie szukać błędów.
-
-Następny wpis: Poziom 0: jeden endpoint, by wszystkimi rządzić.
+W następnej części poziom 0, na którym pytanie o nieistniejący sezon kończy się radosnym `200 OK`.
 
 Udanego testowania!

@@ -1,28 +1,21 @@
 ---
-title: "Model dojrzałości Richardsona i The Office, część 4: Poziom 2"
+title: "Model dojrzałości Richardsona na przykładzie The Office, część 4: Poziom 2"
 date: 2027-01-01 11:00:00 +0000
 description: "Pierwszy poziom, na którym warto sprawdzać kod odpowiedzi."
 image:
   path: /assets/img/covers/richardson-maturity-model-level-2.png
-series: "Model dojrzałości Richardsona i The Office"
+series: "Model dojrzałości Richardsona na przykładzie The Office"
 series_title: "Poziom 2: metody HTTP i kody odpowiedzi"
 published: false
 ---
 
-Poziom 2 to pierwszy poziom, na którym warto sprawdzać kod odpowiedzi. API zaczyna używać HTTP zgodnie z jego przeznaczeniem, a nasze testy się upraszczają.
+Sezon 99 wreszcie zwraca `404`. Od poziomu 2 kod odpowiedzi naprawdę warto sprawdzać.
 
-To czwarta część serii. Poprzednia była o [poziomie 1]({% link _pl/2027-01-01-richardson-maturity-model-level-1.md %}).
+Zasoby zostają takie jak na [poziomie 1]({% link _pl/2027-01-01-richardson-maturity-model-level-1.md %}). Nowe jest to, że metoda HTTP mówi, co chcesz zrobić, a kod odpowiedzi, jak poszło.
 
-## Czym jest poziom 2?
+## Co się zmienia w kodzie
 
-Zostawiamy zasoby z poziomu 1 i dodajemy dwie rzeczy:
-
-- **metody HTTP**: metoda mówi, co chcemy zrobić,
-- **kody odpowiedzi**: kod mówi, co się stało, zanim w ogóle przeczytamy treść.
-
-## Jeden atrybut, duża różnica
-
-W kodzie zmiana jest mała. Na poziomie 1 było `[HttpPost]`, na poziomie 2 jest `[HttpGet]`:
+Zaskakująco mało. `[HttpPost]` zamienia się w `[HttpGet]`:
 
 ```csharp
 [HttpGet("{episodeNumber}")]
@@ -31,7 +24,7 @@ W kodzie zmiana jest mała. Na poziomie 1 było `[HttpPost]`, na poziomie 2 jest
 public IActionResult GetEpisode([FromRoute] int seasonNumber, [FromRoute] int episodeNumber)
 ```
 
-A tam, gdzie poziom 1 zwracał `Ok(...)` dla sezonu spoza zakresu, poziom 2 zwraca `NotFound(...)`:
+A tam, gdzie poziom 1 dla sezonu spoza zakresu zwracał `Ok(...)`, mamy teraz `NotFound(...)`:
 
 ```csharp
 if (season < 1 || season > seasonsCount)
@@ -45,11 +38,9 @@ if (season < 1 || season > seasonsCount)
 }
 ```
 
-Co daje nam GET? Według [specyfikacji HTTP](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2) jest **bezpieczny**, czyli klient nie prosi o żadną zmianę na serwerze, i **idempotentny**, czyli powtórzenie żądania ma taki sam zamierzony skutek jak wysłanie go raz. Klient może więc bez obaw ponowić żądanie po timeoucie, a przeglądarka lub proxy wie, że odpowiedź można zapisać w cache'u.
+GET ma w [specyfikacji HTTP](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2) dwie obietnice. Jest **bezpieczny**, czyli klient nie prosi serwera o żadną zmianę, i **idempotentny**, czyli pięć takich samych żądań ma dać ten sam skutek co jedno. Klient może więc spokojnie ponowić żądanie po timeoucie, a przeglądarka i proxy wiedzą, że odpowiedź wolno trzymać w cache'u.
 
-## Kody odpowiedzi w praktyce
-
-To prawdziwe odpowiedzi API:
+## Co odpowiada API
 
 | Żądanie | Kod odpowiedzi |
 | :---- | :---- |
@@ -59,13 +50,11 @@ To prawdziwe odpowiedzi API:
 | `GET /api/v2/seasons/abc` | `400 Bad Request` |
 | `DELETE /api/v2/seasons/2/episodes/1` | `405 Method Not Allowed` |
 
-Ostatnia odpowiedź ma też nagłówek `Allow: GET`. Serwer mówi, którą metodę obsługuje, a specyfikacja wymaga tego przy `405`.
+W ostatniej odpowiedzi jest jeszcze nagłówek `Allow: GET`. Przy `405` wymaga go specyfikacja.
 
-## Czego tu brakuje?
+## A gdzie POST, PUT i DELETE?
 
-Dwóch rzeczy, i wolę je pokazać, niż ukryć.
-
-**Nie ma POST, PUT ani DELETE.** Dane o The Office już się nie zmieniają, więc API służy tylko do odczytu. Gdyby pozwalało na zmiany, poziom 2 wyglądałby tak:
+Nie ma. Serial skończył się w 2013 roku, dane się nie zmieniają, więc API służy tylko do odczytu. Gdyby dało się edytować odcinki, wyglądałoby to mniej więcej tak:
 
 | Operacja | Żądanie | Typowy kod sukcesu |
 | :---- | :---- | :---- |
@@ -73,13 +62,17 @@ Dwóch rzeczy, i wolę je pokazać, niż ukryć.
 | Zastąpienie odcinka | `PUT /seasons/2/episodes/1` | `200 OK` lub `204 No Content` |
 | Usunięcie odcinka | `DELETE /seasons/2/episodes/1` | `204 No Content` |
 
-Używanie samego GET nie obniża poziomu, bo GET to właściwa metoda do wszystkiego, co to API robi.
+Sam GET nie obniża poziomu. To API tylko odczytuje dane, a do tego GET jest właściwą metodą.
 
-**Są dwa formaty błędów.** Dla sezonu `99` dostajemy nasz własny format z polami `success` i `error`. Dla sezonu `abc` dostajemy `application/problem+json`, utworzony przez ASP.NET Core. Oba kody są poprawne, ale klient musi rozumieć dwie różne treści. Model dojrzałości nic o tym nie mówi, a dla testera to i tak wartościowe znalezisko. Lepszy byłby jeden standardowy format dla obu przypadków, i taki istnieje: [Problem Details, RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html).
+## Dwa różne body dla błędów
 
-## Jak to testować?
+Dla sezonu `99` dostajesz nasz format, z polami `success` i `error`. Dla sezonu `abc` przychodzi `application/problem+json` prosto z ASP.NET Core. Oba kody są poprawne, ale klient musi obsłużyć dwa różne formaty.
 
-Kod odpowiedzi jest teraz częścią kontraktu. Ten test pochodzi z repozytorium:
+Model dojrzałości w ogóle się tym nie zajmuje, a zgłosić i tak warto. Jest nawet standard, który załatwiłby oba przypadki: [Problem Details, RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html).
+
+## Jak to przetestować
+
+Teraz sprawdzanie kodu odpowiedzi ma sens. Test z repozytorium:
 
 ```csharp
 [Fact]
@@ -100,9 +93,9 @@ public async Task GetEpisode_WithInvalidEpisode_Returns404NotFound()
 }
 ```
 
-Dlaczego nadal sprawdzamy treść? Bo `404` ma więcej niż jedno znaczenie. Literówka w adresie też zwraca `404`, tylko z pustą treścią, więc test sprawdzający sam kod może przejść, choć żądanie nigdy nie dotarło do kontrolera.
+Do body zagląda nadal, bo `404` może znaczyć różne rzeczy. Zrób literówkę w adresie, a też dostaniesz `404`, tylko z pustym body. Test, który patrzy na sam kod, mógłby przejść, choć żądanie nawet nie dotarło do kontrolera.
 
-Warto też dodać test metody, która nie powinna działać. Ten przechodzi na działającym API:
+Warto też sprawdzić metodę, która nie powinna działać. Tego testu nie ma w repozytorium, ale na działającym API przechodzi:
 
 ```csharp
 [Fact]
@@ -115,12 +108,8 @@ public async Task DeleteEpisode_Returns405AndAllowHeader()
 }
 ```
 
-Mała pułapka: w .NET nagłówek `Allow` jest w `response.Content.Headers`, a nie w `response.Headers`.
+Uwaga na drobiazg: w .NET nagłówek `Allow` siedzi w `response.Content.Headers`, a nie w `response.Headers`.
 
-## Podsumowanie
-
-Na poziomie 2 metoda mówi, czego chcemy, a kod odpowiedzi, co dostaliśmy. Wiele zespołów zatrzymuje się tutaj i dla wielu API to rozsądne miejsce.
-
-Następny wpis: Poziom 3: hipermedia.
+Wiele API kończy na poziomie 2 i często to w zupełności wystarcza. W ostatniej części zobaczymy, co daje jeszcze jeden krok.
 
 Udanego testowania!

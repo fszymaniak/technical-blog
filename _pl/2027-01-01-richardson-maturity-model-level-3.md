@@ -1,27 +1,23 @@
 ---
-title: "Model dojrzałości Richardsona i The Office, część 5: Poziom 3"
+title: "Model dojrzałości Richardsona na przykładzie The Office, część 5: Poziom 3"
 date: 2027-01-01 12:00:00 +0000
-description: "Linki w odpowiedzi, test, który przechodzi po wszystkich, i kiedy to się opłaca."
+description: "Linki w odpowiedzi, test, który wchodzi w każdy z nich, i kiedy to się opłaca."
 image:
   path: /assets/img/covers/richardson-maturity-model-level-3.png
-series: "Model dojrzałości Richardsona i The Office"
+series: "Model dojrzałości Richardsona na przykładzie The Office"
 series_title: "Poziom 3: hipermedia"
 published: false
 ---
 
-Większość API nie potrzebuje poziomu 3. Opłaca się tylko wtedy, gdy klienci naprawdę korzystają z linków, a wielu tego nie robi. Mimo to warto go znać, bo umożliwia rodzaj testu, którego na niższych poziomach nie da się napisać.
+Poziom 3 pewnie nie jest Ci potrzebny. Opłaca się, gdy klienci faktycznie chodzą po linkach z odpowiedzi, a wielu nigdy tego nie robi. Mimo to warto go poznać, choćby dlatego, że da się go przetestować tak, jak niższych poziomów się nie da.
 
-To ostatnia część serii. Poprzednia była o [poziomie 2]({% link _pl/2027-01-01-richardson-maturity-model-level-2.md %}).
+To ostatnia część serii, zaraz po [poziomie 2]({% link _pl/2027-01-01-richardson-maturity-model-level-2.md %}).
 
-## Czym jest poziom 3?
+## HATEOAS, czyli po prostu linki
 
-Oficjalna nazwa to HATEOAS: Hypermedia As The Engine Of Application State, czyli hipermedia jako silnik stanu aplikacji. Nazwa jest okropna, ale sam pomysł zna każdy, kto korzystał ze strony internetowej. Nie pamiętasz adresu każdej strony w sklepie. Otwierasz stronę główną i klikasz linki.
+Oficjalnie nazywa się to Hypermedia As The Engine Of Application State, w skrócie HATEOAS. Okropna nazwa na coś, co robisz codziennie. W sklepie internetowym nie uczysz się na pamięć adresów wszystkich podstron, tylko wchodzisz na główną i klikasz.
 
-Na poziomie 3 API działa tak samo. Odpowiedź zawiera dane, a także linki do tego, co można zrobić dalej.
-
-## Jak to wygląda?
-
-`GET /api/v3/seasons/2/episodes/1`, tylko część `data`:
+API na poziomie 3 działa podobnie. Oprócz danych wysyła linki do miejsc, do których możesz pójść dalej. To część `data` z `GET /api/v3/seasons/2/episodes/1`:
 
 ```json
 {
@@ -39,9 +35,9 @@ Na poziomie 3 API działa tak samo. Odpowiedź zawiera dane, a także linki do t
 }
 ```
 
-`rel` mówi, co link oznacza, a `href`, dokąd prowadzi. Klient powinien polegać na `rel`, a `href` traktować jako coś, czego sam nie buduje.
+`rel` mówi, co link oznacza, a `href`, dokąd prowadzi. Klient powinien znaleźć właściwy `rel` i użyć adresu, który tam jest, zamiast sklejać go samemu.
 
-Zauważ, że nie ma linku `previous`, bo to pierwszy odcinek sezonu. Ostatni odcinek nie ma `next`. Klient nie musi wiedzieć, ile jest odcinków. Pokazuje przycisk „następny”, gdy link istnieje. O tym, jakie linki dostaniemy, decyduje stan zasobu:
+Nie ma tu linku `previous`, bo to pierwszy odcinek sezonu. W ostatnim nie będzie `next`. Klient nie musi wiedzieć, ile jest odcinków: jest link, to pokazuje przycisk „następny”. W kodzie to zwykły `if`:
 
 ```csharp
 if (episodeNumber < allEpisodes.Count)
@@ -55,23 +51,23 @@ if (episodeNumber < allEpisodes.Count)
 }
 ```
 
-Błędy też mają linki. Dla odcinka 99 sezonu 2 dostajemy `404` oraz linki do odcinków tego sezonu, do sezonu i do wszystkich sezonów, więc klient ma jak wrócić.
+Linki są też przy błędach. Zapytaj o odcinek 99 sezonu 2, a razem z `404` dostaniesz linki do odcinków tego sezonu, do samego sezonu i do listy wszystkich sezonów.
 
-## Czego tu brakuje?
+## Czego jeszcze brakuje
 
-Tak jak poprzednio, wolę pokazać luki.
+Brakuje drzwi wejściowych. Według Fieldinga klient powinien na starcie znać tylko adres początkowy i standardowe typy mediów. Tutaj musi wiedzieć o `/api/v3/seasons`, bo główny adres `/` wprawdzie odpowiada, ale tam nie linkuje.
 
-- **Nie ma drzwi wejściowych.** Według Fieldinga klient REST API powinien na początku znać tylko adres startowy i standardowe typy mediów. W TheOfficeAPI trzeba znać `/api/v3/seasons`. Adres główny `/` odpowiada, ale tam nie linkuje. Wystarczyłoby dodać taki link.
-- **Linki służą tylko do odczytu.** Hipermedia najbardziej się przydają, gdy linki pokazują, co wolno zrobić w danej chwili, na przykład zamówienie z linkiem `cancel` tylko do momentu wysyłki. API tylko do odczytu tego nie pokaże.
-- **Format jest nasz własny.** Odpowiedź to zwykły `application/json` z własną tablicą `links`, więc klient musi poznać ją z naszej dokumentacji. Istnieją formaty stworzone do tego celu, na przykład [HAL](https://stateless.group/hal_specification.html).
+Poza tym linki służą tylko do czytania. Najwięcej dają wtedy, gdy pokazują, co wolno zrobić w tej chwili. Przykład: zamówienie, które ma link `cancel` tylko do momentu wysyłki. API tylko do odczytu nie ma tu czego pokazać.
 
-Mamy więc poziom 3 w rozumieniu modelu, ale według ścisłej definicji Fieldinga to nadal nie jest pełny REST. Jak było we [wstępie]({% link _pl/2027-01-01-richardson-maturity-model-introduction.md %}), to dwie różne rzeczy.
+No i format jest domowej roboty: zwykły `application/json` z tablicą `links`, której klient musi się nauczyć z naszej dokumentacji. Są gotowe formaty, na przykład [HAL](https://stateless.group/hal_specification.html).
 
-## Jak to testować?
+Według modelu to więc poziom 3, a według ścisłej definicji Fieldinga nadal nie REST. Dlaczego to dwie różne rzeczy, tłumaczy [wstęp]({% link _pl/2027-01-01-richardson-maturity-model-introduction.md %}).
 
-Najprościej sprawdzić, czy link istnieje. To za mało, bo link może istnieć i prowadzić donikąd.
+## Niech test przeklika wszystko
 
-Lepiej, żeby test zachowywał się jak klient: zaczął od jednego adresu, przeszedł po każdym linku i sprawdził, czy każdy działa. To mały crawler:
+Można sprawdzić, czy link jest w odpowiedzi. Tylko że link może być i prowadzić donikąd, więc lepiej w niego wejść.
+
+Test poniżej zaczyna od jednego adresu, wchodzi w każdy znaleziony link i sprawdza, czy działa. Taki mały crawler:
 
 ```csharp
 [Fact]
@@ -104,34 +100,29 @@ private static IEnumerable<string> FindLinks(JsonElement element) => element.Val
 };
 ```
 
-Uruchomiony na tym API znajduje 207 adresów i każdy zwraca `200`. Test zna tylko pierwszy adres i ostatni odcinek. Jeśli jutro ktoś doda nowy link, zostanie on sprawdzony bez zmiany testu.
+Na działającym API znajduje 207 adresów i wszystkie zwracają `200`. Sam zna tylko dwa: ten, od którego zaczyna, i ostatni odcinek serialu. Jeśli jutro dojdzie nowy link, też zostanie sprawdzony, a testu nie trzeba ruszać.
 
-Ostatnia asercja jest ważna. Bez niej przeszłoby też API, które nie zwraca żadnych linków.
+Nie pomijaj ostatniej asercji. Bez niej przeszłoby też API, które nie zwraca ani jednego linku.
 
-Taki crawler nadaje się do linków, po których można bezpiecznie przejść. Jeśli Twoje API ma linki z `DELETE` albo `POST`, najpierw filtruj po `method`, bo inaczej czeka Cię bardzo zły dzień.
+Jedno ostrzeżenie: to działa dla linków, które można bezpiecznie otworzyć. Jeśli wśród Twoich są `DELETE` albo `POST`, najpierw odfiltruj je po `method`, bo test kliknie i w nie.
 
-## Czy potrzebujesz poziomu 3?
+## Kiedy warto
 
-To może być dobry wybór, gdy:
+Poziom 3 ma sens, gdy klientów piszą obcy ludzie, a Ty chcesz móc zmieniać adresy i nie psuć im kodu. Albo gdy zasób przechodzi przez kolejne etapy i od etapu zależy, co można z nim zrobić.
 
-- klientów piszą ludzie, których nie znasz, a chcesz móc zmieniać adresy bez psucia ich kodu,
-- zasób ma swój cykl życia, a dostępne akcje zależą od jego stanu.
+Przy jednym frontendzie, który robi ten sam zespół, raczej szkoda zachodu. Odpowiedzi puchną, ktoś musi pilnować linków, a jeśli frontend i tak sam skleja adresy, nikt nic z tego nie ma.
 
-To raczej przesada, gdy masz jeden frontend tworzony przez ten sam zespół. Linki powiększają każdą odpowiedź, ktoś musi je utrzymywać, a jeśli klient i tak sam buduje adresy, nikt na tym nie zyskuje.
-
-## Podsumowanie
-
-Cała seria w jednej tabeli:
+## Cała seria w jednej tabeli
 
 | Poziom | Na jakie pytanie odpowiada | Co sprawdzać |
 | :---- | :---- | :---- |
-| 0 | Czy wiadomość dotarła? | Treść, zawsze |
-| 1 | O czym rozmawiamy? | Treść i każdy fragment adresu |
-| 2 | Czego chcemy i czy się udało? | Kod odpowiedzi, nagłówki i treść |
+| 0 | Czy wiadomość dotarła? | Zawsze body |
+| 1 | O czym rozmawiamy? | Body i każdy fragment adresu |
+| 2 | Czego chcemy i czy się udało? | Kod odpowiedzi, nagłówki i body |
 | 3 | Co możemy zrobić dalej? | Wszystko powyżej oraz to, dokąd prowadzą linki |
 
-Nie goń za najwyższym poziomem. Ustal, na którym jest Twoje API, i testuj je zgodnie z tym, co obiecuje.
+Zanim zaczniesz testować API, sprawdź, na którym jest poziomie. Będzie wiadomo, co obiecuje i co trzeba sprawdzić.
 
-Kod jest na [GitHubie](https://github.com/fszymaniak/TheOfficeAPI). Sugestie i konstruktywne uwagi są mile widziane w [zakładce Issues](https://github.com/fszymaniak/technical-blog/issues).
+Kod jest na [GitHubie](https://github.com/fszymaniak/TheOfficeAPI). Jeśli coś tu jest nie tak albo niejasne, daj znać w [Issues](https://github.com/fszymaniak/technical-blog/issues).
 
 Udanego testowania!

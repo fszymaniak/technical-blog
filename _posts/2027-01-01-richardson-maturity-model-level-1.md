@@ -11,15 +11,15 @@ series_title: "Level 1: resources"
 published: false
 ---
 
-Level 1 gives every thing its own address, but it does not fix the errors. A season which does not exist still returns `200 OK`.
+At Level 1 every season and every episode gets its own address. Errors don't get any better: ask for a season that doesn't exist and you still get `200 OK`.
 
-This is part 3 of the series. The previous one was about [Level 0]({% post_url 2027-01-01-richardson-maturity-model-level-0 %}).
+The previous part was about [Level 0]({% post_url 2027-01-01-richardson-maturity-model-level-0 %}) and its single endpoint.
 
-## What is Level 1?
+## From actions to resources
 
-On Level 1 we introduce resources. Instead of one reception desk, every season and every episode has its own door with a number. Fowler describes it as handling complexity "by using divide and conquer": one big endpoint is split into many smaller ones.
+Back to our office. The reception desk is gone, and every season and episode now has its own door with a number on it. Fowler describes this step as handling complexity "by using divide and conquer".
 
-On Level 0 we said "run the action `getEpisode` with these parameters". On Level 1 we say "I want to talk to this episode":
+Here are the same three requests at both levels:
 
 | | Level 0 | Level 1 |
 | :---- | :---- | :---- |
@@ -27,11 +27,9 @@ On Level 0 we said "run the action `getEpisode` with these parameters". On Level
 | Episodes of season 2 | `{"action": "getSeasonEpisodes", "season": 2}` | `POST /api/v1/seasons/2/episodes` |
 | One episode | `{"action": "getEpisode", "season": 2, "episode": 1}` | `POST /api/v1/seasons/2/episodes/1` |
 
-The body of the request is gone. What to get is now in the URI.
+The request body is gone, because everything it said is now in the URI.
 
-## How does it look in the code?
-
-The big `switch` disappears, and routing does its job. We have `SeasonsController` and `EpisodesController`:
+In the code, routing takes over from the big `switch`. There is a `SeasonsController` and an `EpisodesController`:
 
 ```csharp
 [ApiController]
@@ -52,17 +50,15 @@ public class EpisodesController : ControllerBase
 }
 ```
 
-`[HttpPost]` on a method called `GetEpisode` should hurt your eyes a little. We only read data, but the method says POST. This is the part which Level 2 will fix.
+`[HttpPost]` on a method called `GetEpisode` should hurt a little. Level 2 will fix that.
 
-## What do we get?
+## What got better
 
-- **Readable logs.** On Level 0 every line in the access log is `POST /api/v0/theOffice`. On Level 1 you can see which episode was requested.
-- **Smaller pieces.** Each endpoint has its own parameters, so its tests and its Swagger description are easier to read.
-- **Precise rules.** Routing, permissions or rate limits can be set for one address, without reading the body first.
+The access log, for a start. At Level 0 every line says `POST /api/v0/theOffice`, and now you can see which episode somebody asked for. Each endpoint also has its own parameters, which makes both the tests and the Swagger page easier to read. And you can set permissions or rate limits for one address without looking inside the body.
 
-## What do we still not get?
+## What didn't
 
-The status codes. Here is the response for `POST /api/v1/seasons/99/episodes/1`:
+This is what `POST /api/v1/seasons/99/episodes/1` returns:
 
 ```json
 {
@@ -73,13 +69,13 @@ The status codes. Here is the response for `POST /api/v1/seasons/99/episodes/1`:
 }
 ```
 
-It is again `200 OK`, so the advice from the previous post is still valid: assert on the body.
+It's `200 OK` again, so keep asserting on the body.
 
-The meaning is also missing. POST does not promise that the request is safe to repeat. A client that sees only `POST /api/v1/seasons` cannot know that it just reads a list, and neither can a proxy or a cache between them.
+POST is a problem too. It doesn't promise that a request is safe to repeat, so a client looking at `POST /api/v1/seasons` can't tell that it only reads a list. Neither can a proxy or a cache on the way.
 
-## How to test it?
+## Three wrong addresses
 
-With resources we get a new group of test cases, because now the address itself can be wrong. Let's check three of them:
+Now that the address carries information, it can also be wrong. I tried three:
 
 | Request | Status code | Who answered? |
 | :---- | :---- | :---- |
@@ -87,12 +83,10 @@ With resources we get a new group of test cases, because now the address itself 
 | `POST /api/v1/seasons/abc/episodes` | 400, `application/problem+json` | Model validation in ASP.NET Core |
 | `POST /api/v1/seasons/2` | 404, empty body | Routing, there is no such endpoint |
 
-Three wrong addresses and three different answers. The last one is interesting: you can ask for all seasons and for the episodes of season 2, but not for season 2 itself. It was added only on Level 2. When you test an API with resources, try every part of the path separately: `/seasons`, `/seasons/2`, `/seasons/2/episodes`. Gaps like this one are easy to find that way.
+Each one got a different answer from a different place. The last one is the odd one: you can ask for all seasons, or for the episodes of season 2, but not for season 2 itself. That endpoint appears only at Level 2.
 
-## Conclusion
+It's an easy gap to miss, and an easy one to find if you go through the path piece by piece: `/seasons`, `/seasons/2`, `/seasons/2/episodes`.
 
-Level 1 answers the question "what are we talking about?". It does not say what we want to do with it, or if it worked.
+In the next part we finally get a proper `404`.
 
-Next: Level 2: HTTP verbs and status codes.
-
-Happy testing to all of you!
+Happy testing!

@@ -1,27 +1,23 @@
 ---
-title: "Model dojrzałości Richardsona i The Office, część 2: Poziom 0"
+title: "Model dojrzałości Richardsona na przykładzie The Office, część 2: Poziom 0"
 date: 2027-01-01 09:00:00 +0000
 description: "Nieudane żądanie może zwrócić 200 OK. Jak wygląda poziom 0 i jak go testować."
 image:
   path: /assets/img/covers/richardson-maturity-model-level-0.png
-series: "Model dojrzałości Richardsona i The Office"
+series: "Model dojrzałości Richardsona na przykładzie The Office"
 series_title: "Poziom 0: jeden endpoint, by wszystkimi rządzić"
 published: false
 ---
 
-Na poziomie 0 nieudane żądanie może zwrócić `200 OK`. Jeśli Twój test sprawdza tylko kod odpowiedzi, pozostanie zielony, choć API mówi, że coś poszło nie tak.
+Zapytaj API na poziomie 0 o coś, czego nie ma, a może Ci odpowiedzieć `200 OK`. Test, który sprawdza tylko kod odpowiedzi, niczego nie zauważy.
 
-To druga część serii. Jeśli początek Cię ominął, zacznij od [wstępu]({% link _pl/2027-01-01-richardson-maturity-model-introduction.md %}).
+Jeśli nie znasz pierwszej części, zacznij od [wstępu]({% link _pl/2027-01-01-richardson-maturity-model-introduction.md %}).
 
-## Czym jest poziom 0?
+## Jeden endpoint do wszystkiego
 
-Fowler opisuje go jako używanie HTTP w roli transportu dla zdalnych wywołań, bez korzystania z mechanizmów sieci WWW. Jest jeden adres i jedna metoda, a o tym, co chcemy zrobić, mówi treść żądania. Druga nazwa tego poziomu to „the Swamp of POX”, czyli bagno POX, gdzie POX oznacza Plain Old XML. Tutaj używamy JSON-a, ale bagno jest to samo.
+Według Fowlera na poziomie 0 HTTP służy tylko do przesyłania wiadomości, a z reszty jego możliwości nikt nie korzysta. W praktyce masz jeden adres, jedną metodę i body, w którym piszesz, o co Ci chodzi. Fowler nazywa to też „the Swamp of POX”, bagnem POX, od Plain Old XML. Dziś mamy JSON-a, ale bagno to samo.
 
-Wyobraź sobie biuro, w którym z każdą sprawą idziesz do jednej recepcji i na kartce opisujesz, czego potrzebujesz. To właśnie nasz endpoint.
-
-## Jak to wygląda?
-
-Wszystko trafia do `POST /api/v0/theOffice`, a o tym, co się stanie, decyduje `action`:
+Wyobraź sobie biuro z jedną recepcją. Z każdą sprawą idziesz tam i podajesz karteczkę. Nasza recepcja to `POST /api/v0/theOffice`, a na karteczce jest pole `action`:
 
 ```http
 POST /api/v0/theOffice
@@ -48,7 +44,7 @@ Content-Type: application/json
 }
 ```
 
-Są trzy akcje: `getAllSeasons`, `getSeasonEpisodes` i `getEpisode`. W kontrolerze to jedna metoda z jednym `switch`. W skrócie wygląda tak:
+Są jeszcze dwie akcje: `getAllSeasons` i `getSeasonEpisodes`. Wszystkie trzy trafiają do tej samej metody kontrolera i do jednego `switch`. Tu w skróconej wersji:
 
 ```csharp
 [HttpPost("theOffice")]
@@ -75,11 +71,11 @@ public IActionResult HandleRequest([FromBody] ApiRequest request)
 }
 ```
 
-Spójrz na gałąź `default`. Nie znamy tej akcji, a i tak zwracamy `Ok`.
+Spójrz na `default`. API nie ma pojęcia, o co pytasz, a i tak zwraca `Ok`.
 
-## Błąd, który wygląda jak sukces
+## Sezon 99
 
-Zapytajmy o sezon 99:
+Tak wygląda odpowiedź dla sezonu, którego nigdy nie nakręcono:
 
 ```json
 {
@@ -90,11 +86,9 @@ Zapytajmy o sezon 99:
 }
 ```
 
-Kod odpowiedzi to `200`. Wszystko, co patrzy tylko na kod, uzna to za sukces: dashboard w monitoringu, mechanizm ponawiania żądań, `EnsureSuccessStatusCode()` w C# i Twój test.
+Kod odpowiedzi to `200`. Monitoring policzy to jako sukces, mechanizm ponawiania też, podobnie jak `EnsureSuccessStatusCode()` w C#.
 
-## Jak to testować?
-
-Za każdym razem sprawdzaj treść odpowiedzi. Ten test pochodzi z repozytorium:
+Dlatego na tym poziomie test musi zajrzeć do body. Ten jest z repozytorium:
 
 ```csharp
 [Fact]
@@ -117,11 +111,11 @@ public async Task GetEpisode_WithInvalidSeason_ReturnsErrorResponse()
 }
 ```
 
-`HttpStatusCode.OK` w teście błędu wygląda na pomyłkę, ale taki jest kontrakt poziomu 0. Asercja, która naprawdę coś sprawdza, to `Assert.False(apiResponse.Success)`.
+`HttpStatusCode.OK` w teście błędu wygląda jak pomyłka, ale taki tu jest kontrakt. Całą robotę robi `Assert.False(apiResponse.Success)`.
 
-## „Zawsze 200” nie zawsze jest prawdą
+## Chyba że jednak nie 200
 
-A co, jeśli zamiast liczby wyślemy tekst?
+Wyślijmy teraz tekst tam, gdzie API czeka na liczbę:
 
 ```json
 {
@@ -131,23 +125,19 @@ A co, jeśli zamiast liczby wyślemy tekst?
 }
 ```
 
-Tym razem dostajemy `400 Bad Request` z typem treści `application/problem+json`. Odpowiedź ma więc inny kształt i w ogóle nie ma w niej pola `success`.
+Dostajesz `400 Bad Request`, typ `application/problem+json`, a pola `success` nie ma wcale.
 
-Powodem jest atrybut `[ApiController]`. ASP.NET Core sprawdza żądanie, zanim uruchomi się nasza metoda, a gdy JSON nie pasuje do modelu, framework odpowiada sam. Kod kontrolera mówi „zawsze 200”, a działające API mówi co innego. Test jednostkowy kontrolera tego nie wykryje, bo omija tę część przetwarzania. Test integracyjny wykryje.
+To sprawka atrybutu `[ApiController]`. ASP.NET Core sprawdza żądanie, zanim w ogóle dojdzie do naszej metody, i jeśli JSON nie pasuje do modelu, odpowiada za nas. Z kodu kontrolera wynika, że zawsze będzie 200. Test jednostkowy kontrolera to potwierdzi, bo ten krok omija. Żeby to wyłapać, potrzebujesz testu integracyjnego.
 
-Na poziomie 0 trzeba więc pokryć dwa rodzaje błędów:
+Na poziomie 0 masz więc do pokrycia dwa rodzaje błędów:
 
-- błędy biznesowe: `200` i `success: false`,
-- niepoprawne żądania: `400` i inna treść.
+- biznesowe, czyli `200` i `success: false`,
+- źle zbudowane żądania, czyli `400` i zupełnie inne body.
 
-## Kiedy poziom 0 wystarczy?
+## Czy to kiedyś ma sens?
 
-Sprawdzi się w wewnętrznej usłudze z jednym klientem, gdy obie strony zmienia ten sam zespół. Wiele znanych protokołów też wysyła wszystko na jeden adres, na przykład SOAP, JSON-RPC i zwykle GraphQL. One mają jednak własne zasady zgłaszania błędów, a własne pole `action` ich nie ma, więc każdy zespół musi je wymyślić i opisać sam.
+Jasne, choćby w wewnętrznej usłudze z jednym klientem, gdy obie strony zmienia ten sam zespół. SOAP, JSON-RPC i zwykle GraphQL też wysyłają wszystko na jeden adres. Tyle że one mają gotowe zasady zgłaszania błędów. Przy własnym polu `action` te zasady też musisz wymyślić i opisać.
 
-## Podsumowanie
-
-Na poziomie 0 kod odpowiedzi mówi, że wiadomość dotarła, a nie że wszystko się udało. Czytaj treść.
-
-Następny wpis: Poziom 1: zasoby.
+W następnej części każdy sezon i odcinek dostanie własny adres. `200` dla sezonu 99 niestety zostaje.
 
 Udanego testowania!

@@ -11,20 +11,13 @@ series_title: "Level 2: HTTP verbs and status codes"
 published: false
 ---
 
-Level 2 is the first level where a status code is worth asserting on. The API starts to use HTTP the way HTTP was designed, and our tests become simpler.
+Season 99 finally returns `404`. From Level 2 on, a status code is worth asserting on.
 
-This is part 4 of the series. The previous one was about [Level 1]({% post_url 2027-01-01-richardson-maturity-model-level-1 %}).
+The resources stay as they were at [Level 1]({% post_url 2027-01-01-richardson-maturity-model-level-1 %}). What's new is that the HTTP method says what you want to do, and the status code says how it went.
 
-## What is Level 2?
+## The change in the code
 
-We keep the resources from Level 1 and add two things:
-
-- **verbs**: the method says what we want to do,
-- **status codes**: the response says what happened, before we even read the body.
-
-## One attribute, a big difference
-
-In the code the change is small. Level 1 had `[HttpPost]`, Level 2 has `[HttpGet]`:
+It's surprisingly small. `[HttpPost]` becomes `[HttpGet]`:
 
 ```csharp
 [HttpGet("{episodeNumber}")]
@@ -33,7 +26,7 @@ In the code the change is small. Level 1 had `[HttpPost]`, Level 2 has `[HttpGet
 public IActionResult GetEpisode([FromRoute] int seasonNumber, [FromRoute] int episodeNumber)
 ```
 
-And where Level 1 returned `Ok(...)` for a season outside of the range, Level 2 returns `NotFound(...)`:
+And where Level 1 returned `Ok(...)` for a season out of range, we now have `NotFound(...)`:
 
 ```csharp
 if (season < 1 || season > seasonsCount)
@@ -47,11 +40,9 @@ if (season < 1 || season > seasonsCount)
 }
 ```
 
-What does GET give us? By the [HTTP specification](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2) it is **safe**, so the client does not ask for any change on the server, and **idempotent**, so repeating the request has the same intended effect as sending it once. Now a client can retry after a timeout without fear, and a browser or a proxy knows that the response may be cached.
+GET comes with two promises from the [HTTP specification](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2). It's **safe**, meaning the client isn't asking the server to change anything, and **idempotent**, meaning that sending it five times has the same intended effect as sending it once. So a client can retry after a timeout without worrying, and a browser or a proxy knows it may cache the response.
 
-## Status codes in practice
-
-These are real answers from the API:
+## What the API answers
 
 | Request | Status code |
 | :---- | :---- |
@@ -61,13 +52,11 @@ These are real answers from the API:
 | `GET /api/v2/seasons/abc` | `400 Bad Request` |
 | `DELETE /api/v2/seasons/2/episodes/1` | `405 Method Not Allowed` |
 
-The last response also has the header `Allow: GET`. The server tells us which method is supported, and the specification requires it for `405`.
+That last response also has an `Allow: GET` header, which the specification requires with a `405`.
 
-## What is missing here?
+## Where are POST, PUT and DELETE?
 
-Two things, and I prefer to show them than to hide them.
-
-**There is no POST, PUT or DELETE.** The data about The Office does not change anymore, so the API is read-only. If it allowed changes, Level 2 would look like this:
+There aren't any. The show ended in 2013, so the data doesn't change and the API is read-only. If you could edit episodes, it would look more or less like this:
 
 | Operation | Request | Typical success code |
 | :---- | :---- | :---- |
@@ -75,13 +64,17 @@ Two things, and I prefer to show them than to hide them.
 | Replace an episode | `PUT /seasons/2/episodes/1` | `200 OK` or `204 No Content` |
 | Delete an episode | `DELETE /seasons/2/episodes/1` | `204 No Content` |
 
-Using only GET does not lower the level, because GET is the right verb for everything this API does.
+Having only GET doesn't lower the level. Everything this API does is reading, and GET is the right method for that.
 
-**There are two formats of errors.** For season `99` we get our own format with `success` and `error`. For season `abc` we get `application/problem+json`, created by ASP.NET Core. Both codes are correct, but the client has to understand two different bodies. The maturity model does not say anything about it, and it is still a good finding for a tester. One standard format for both would be better, and there is one: [Problem Details, RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html).
+## Two kinds of error body
 
-## How to test it?
+Ask for season `99` and you get our own format, with `success` and `error`. Ask for season `abc` and you get `application/problem+json` from ASP.NET Core. Both status codes are correct, but the client has to understand two different bodies.
 
-Now the status code is part of the contract. This test comes from the repository:
+The maturity model has nothing to say about this. I'd still report it. There is even a standard that would cover both cases: [Problem Details, RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html).
+
+## Testing it
+
+Now we can check the status code and mean it. This test is from the repository:
 
 ```csharp
 [Fact]
@@ -102,9 +95,9 @@ public async Task GetEpisode_WithInvalidEpisode_Returns404NotFound()
 }
 ```
 
-Why do we still check the body? Because `404` has more than one meaning. A typo in the URL also returns `404`, but with an empty body, so a test which checks only the code can pass without ever reaching the controller.
+It still looks at the body, because `404` can mean more than one thing. Make a typo in the URL and you also get `404`, just with an empty body. A test that checks only the code could pass without ever reaching the controller.
 
-It is also worth adding a test for a method which should not work. I ran this one against the API and it passes:
+It's also worth testing a method that shouldn't work. This one isn't in the repository, but it passes against the API:
 
 ```csharp
 [Fact]
@@ -117,12 +110,8 @@ public async Task DeleteEpisode_Returns405AndAllowHeader()
 }
 ```
 
-A small trap: in .NET the `Allow` header is in `response.Content.Headers`, not in `response.Headers`.
+Watch out for one thing here: in .NET the `Allow` header is in `response.Content.Headers`, not in `response.Headers`.
 
-## Conclusion
+Plenty of APIs stop at Level 2, and that's often fine. The last part is about what you get if you go one step further.
 
-On Level 2 the verb says what we want and the status code says what we got. Many teams stop here, and for many APIs it is a reasonable place to stop.
-
-Next: Level 3: hypermedia controls.
-
-Happy testing to all of you!
+Happy testing!
