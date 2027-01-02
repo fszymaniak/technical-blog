@@ -158,3 +158,10 @@
 html[lang='pl'] .post-navigation {
   display: none !important;
 }
+
+/* The theme never wraps table cells, which hides long text on wide screens. */
+@media (min-width: 768px) {
+  .content .table-wrapper > table td {
+    white-space: normal;
+  }
+}
